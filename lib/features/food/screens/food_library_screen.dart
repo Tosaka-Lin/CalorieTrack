@@ -9,7 +9,7 @@ class FoodLibraryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('食物库'),
+        title: const Text('食物'),
         actions: [
           IconButton(
             onPressed: () {},
@@ -35,7 +35,7 @@ class FoodLibraryScreen extends StatelessWidget {
               child: EmptyState(
                 icon: Icons.restaurant_menu_rounded,
                 title: '还没有常用食物',
-                message: '把常吃的食物存起来，下次记录会更快。',
+                message: '把常吃的食物保存起来，下次记录会更快。',
               ),
             ),
           ],

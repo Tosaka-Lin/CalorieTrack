@@ -2,17 +2,18 @@
 
 ## Environment
 
-- [ ] Restart Codex to refresh PATH/Git/Flutter environment.
-- [ ] Confirm `flutter --version` works.
-- [ ] Confirm `dart --version` works.
-- [ ] Confirm `git --version` works.
-- [ ] Run `flutter doctor`.
+- [x] Restart Codex to refresh PATH/Git/Flutter environment.
+- [x] Confirm `flutter --version` works outside the sandbox.
+- [x] Confirm `dart --version` works.
+- [x] Confirm `git --version` works.
+- [x] Run `flutter doctor`.
 - [ ] Generate platform directories with `flutter create --platforms=android,ios --project-name calorie_track .`.
-- [ ] Run `flutter pub get`.
-- [ ] Run `dart run build_runner build --delete-conflicting-outputs`.
-- [ ] Run `flutter analyze`.
-- [ ] Run `flutter devices`.
+- [x] Run `flutter pub get`.
+- [x] Run `dart run build_runner build`.
+- [x] Run `flutter analyze`.
+- [x] Run `flutter devices`.
 - [ ] Run `flutter run` when a device or emulator is available.
+- [ ] Verify Android emulator or physical Android device.
 
 ## Project Foundation
 
@@ -22,59 +23,60 @@
 - [x] Create `lib/` feature directory structure.
 - [x] Implement `main.dart`.
 - [x] Implement `app.dart`.
-- [x] Implement base `AppTheme`.
+- [x] Implement Material 3 `AppTheme`.
 - [x] Implement `MainShell` bottom navigation.
-- [x] Add initial Dashboard screen.
-- [x] Add initial Food Library screen.
-- [x] Add initial History screen.
-- [x] Add initial Reports screen.
-- [x] Add initial Settings screen.
-- [x] Add initial Add Diary Record screen placeholder.
+- [x] Add Dashboard screen.
+- [x] Add Food Library screen placeholder.
+- [x] Add History screen placeholder.
+- [x] Add Reports screen placeholder.
+- [x] Add Settings screen placeholder.
+- [x] Implement Add Meal Record screen.
+- [x] Add `pubspec.lock`.
 
 ## Database
 
-- [ ] Create drift table definitions:
+- [x] Create drift table definitions:
   - `foods`
   - `meal_records`
   - `user_settings`
   - `weight_records`
-- [ ] Create `AppDatabase`.
-- [ ] Add migration strategy.
-- [ ] Add default user settings seeding.
-- [ ] Add optional default food seeding.
-- [ ] Generate drift code.
+- [x] Create `AppDatabase`.
+- [x] Add migration strategy.
+- [x] Add default user settings seeding.
+- [x] Add default food seeding.
+- [x] Generate drift code.
+- [ ] Add migration tests before future schema changes.
 
 ## Data Layer
 
-- [ ] Implement Food DAO.
-- [ ] Implement Meal Record DAO.
-- [ ] Implement User Settings DAO.
-- [ ] Implement Weight Records DAO.
-- [ ] Implement Food Repository.
-- [ ] Implement Diary Repository.
-- [ ] Implement Settings Repository.
-- [ ] Implement Reports Repository.
+- [x] Implement Food Repository.
+- [x] Implement Meal Record Repository.
+- [x] Implement Settings Repository.
+- [ ] Implement Weight Records Repository.
+- [ ] Implement Reports Repository if chart logic grows beyond current meal repository method.
 
 ## State Management
 
-- [ ] Add database provider.
-- [ ] Add repository providers.
-- [ ] Add Dashboard provider.
-- [ ] Add Diary form provider.
-- [ ] Add Food Library provider.
-- [ ] Add History provider.
-- [ ] Add Reports provider.
-- [ ] Add Settings provider.
+- [x] Add database provider.
+- [x] Add repository providers.
+- [x] Add Dashboard data providers for today's records and total calories.
+- [x] Add Add Meal Record form controller/provider.
+- [ ] Add Food Library provider/controller.
+- [ ] Add History provider/controller.
+- [ ] Add Reports provider/controller.
+- [ ] Add Settings provider/controller.
 
 ## Features
 
-- [ ] Implement Add Diary Record form.
-- [ ] Implement edit diary record flow.
-- [ ] Implement delete diary record flow.
-- [ ] Wire Dashboard to real data.
+- [x] Implement Add Meal Record form.
+- [x] Implement calorie auto-calculation.
+- [x] Save meal records to local database.
+- [x] Wire Dashboard to real local meal data.
+- [ ] Implement edit meal record flow.
+- [ ] Implement delete meal record flow.
 - [ ] Implement Food Library list/search.
 - [ ] Implement add/edit/delete food.
-- [ ] Implement quick add from food.
+- [ ] Implement quick add / prefill from food.
 - [ ] Implement History date list.
 - [ ] Implement Day Detail screen.
 - [ ] Implement Reports chart with real data.
@@ -85,11 +87,15 @@
 
 ## Quality
 
-- [ ] Add form validation.
-- [ ] Add empty states for all data screens.
+- [x] Add basic Add Meal Record form validation.
+- [x] Add empty states for initial placeholder screens.
 - [ ] Add error states for database failures.
-- [ ] Add loading states for async screens.
+- [ ] Add loading states for async data screens.
 - [ ] Add basic tests for calorie calculation.
 - [ ] Add basic tests for date key formatting.
 - [ ] Run manual Android emulator smoke test.
+- [ ] Commit current checkpoint changes.
 
+## Current Critical Reminder
+
+- [ ] There are uncommitted and untracked key changes. Commit or otherwise save them before resetting, deleting, or switching branches.

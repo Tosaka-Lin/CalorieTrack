@@ -1,27 +1,50 @@
 # Last User Prompt
 
 ```text
-我要暂停并重启 Codex 来刷新 PATH/Git/Flutter 环境。
-
-请不要继续执行 Flutter 命令，也不要删除任何文件。
-
-请先生成或更新：
-1. PROJECT_HANDOFF.md
-2. TODO.md
-3. LAST_PROMPT.md
-
-内容包括当前项目目标、已完成内容、未完成内容、下一步操作、需要我本地执行的命令、当前环境问题。
-完成后停止，不要继续开发。
+我要暂停本次开发，请执行一次 checkpoint。
+要求：
+1. 不再新增功能。
+2. 检查当前项目状态。
+3. 生成或更新 PROJECT_HANDOFF.md。
+4. 生成或更新 TODO.md。
+5. 生成或更新LAST_PROMPT.md.
+6. 总结本轮完成内容。
+7. 总结下一轮应该从哪里继续。
+8. 列出当前未解决问题。
+9. 列出本地需要执行的命令。
+10. 如果当前有未保存或未提交的关键改动，请提醒我。
 ```
 
 ## Current Instruction State
 
-- Do not continue running Flutter commands.
-- Do not delete files.
-- Only create or update handoff files.
-- Stop after creating/updating these files.
+- Pause development.
+- Do not add new features.
+- Only checkpoint current project state.
+- Update:
+  - `PROJECT_HANDOFF.md`
+  - `TODO.md`
+  - `LAST_PROMPT.md`
+- Summarize completed work, next steps, unresolved issues, local commands, and uncommitted changes.
 
 ## Context Summary
 
-The CalorieTrack Flutter source skeleton has been created, but platform folders and dependency resolution have not been completed because the current Codex process did not see Flutter/Dart/Git correctly in PATH and direct `flutter.bat` execution timed out.
+This session implemented:
 
+- Material 3 theme and bottom navigation.
+- drift local database with generated code.
+- Repository layer for foods, meal records, and settings.
+- Startup default settings and default foods initialization.
+- Add Meal Record screen with Riverpod controller.
+- Dashboard wiring to local database streams.
+
+Verification:
+
+- `flutter pub get` succeeded.
+- `dart run build_runner build` succeeded.
+- `flutter analyze` passed with `No issues found!`.
+
+Important:
+
+- There are many uncommitted tracked and untracked changes.
+- Platform directories (`android/`, `ios/`) have not been generated yet.
+- App has not been run on Android emulator/device after this work.

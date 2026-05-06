@@ -11,9 +11,9 @@ class HistoryScreen extends StatelessWidget {
       appBar: _HistoryAppBar(),
       body: SafeArea(
         child: EmptyState(
-          icon: Icons.calendar_today_rounded,
-          title: '暂无历史记录',
-          message: '开始记录后，每天的摄入会整理在这里。',
+          icon: Icons.edit_calendar_rounded,
+          title: '暂无记录',
+          message: '开始记录后，每天的饮食和热量会整理在这里。',
         ),
       ),
     );
@@ -25,7 +25,7 @@ class _HistoryAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(title: const Text('历史记录'));
+    return AppBar(title: const Text('记录'));
   }
 
   @override

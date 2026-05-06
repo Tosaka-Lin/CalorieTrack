@@ -1,0 +1,157 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+
+class DailyCalories {
+  const DailyCalories({required this.date, required this.totalCalories});
+
+  final String date;
+  final int totalCalories;
+}
+
+class MealRecordRepository {
+  MealRecordRepository(this._database);
+
+  final AppDatabase _database;
+
+  Stream<List<MealRecord>> watchRecordsByDate(String date) {
+    final query = _recordsByDateQuery(date);
+    return query.watch();
+  }
+
+  Future<List<MealRecord>> getRecordsByDate(String date) {
+    final query = _recordsByDateQuery(date);
+    return query.get();
+  }
+
+  Stream<int> watchTotalCaloriesByDate(String date) {
+    return watchRecordsByDate(date).map(_sumCalories);
+  }
+
+  Future<int> getTotalCaloriesByDate(String date) async {
+    final records = await getRecordsByDate(date);
+    return _sumCalories(records);
+  }
+
+  Future<int> insertMealRecord({
+    int? foodId,
+    required String foodName,
+    required String mealType,
+    required double amount,
+    required String unit,
+    required double caloriesPer100,
+    required int totalCalories,
+    required String recordDate,
+    String? note,
+  }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return _database
+        .into(_database.mealRecords)
+        .insert(
+          MealRecordsCompanion.insert(
+            foodId: Value(foodId),
+            foodName: foodName.trim(),
+            mealType: mealType,
+            amount: amount,
+            unit: Value(unit.trim()),
+            caloriesPer100: caloriesPer100,
+            totalCalories: totalCalories,
+            recordDate: recordDate,
+            note: Value(_nullIfBlank(note)),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+  }
+
+  Future<int> updateMealRecord({
+    required int id,
+    int? foodId,
+    required String foodName,
+    required String mealType,
+    required double amount,
+    required String unit,
+    required double caloriesPer100,
+    required int totalCalories,
+    required String recordDate,
+    String? note,
+  }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return (_database.update(
+      _database.mealRecords,
+    )..where((table) => table.id.equals(id))).write(
+      MealRecordsCompanion(
+        foodId: Value(foodId),
+        foodName: Value(foodName.trim()),
+        mealType: Value(mealType),
+        amount: Value(amount),
+        unit: Value(unit.trim()),
+        caloriesPer100: Value(caloriesPer100),
+        totalCalories: Value(totalCalories),
+        recordDate: Value(recordDate),
+        note: Value(_nullIfBlank(note)),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
+  Future<int> deleteMealRecord(int id) {
+    return (_database.delete(
+      _database.mealRecords,
+    )..where((table) => table.id.equals(id))).go();
+  }
+
+  Future<List<DailyCalories>> getDailyCaloriesBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final startKey = formatRecordDate(start);
+    final endKey = formatRecordDate(end);
+    final total = _database.mealRecords.totalCalories.sum();
+
+    final query = _database.selectOnly(_database.mealRecords)
+      ..addColumns([_database.mealRecords.recordDate, total])
+      ..where(
+        _database.mealRecords.recordDate.isBetweenValues(startKey, endKey),
+      )
+      ..groupBy([_database.mealRecords.recordDate])
+      ..orderBy([OrderingTerm.asc(_database.mealRecords.recordDate)]);
+
+    final rows = await query.get();
+    return rows.map((row) {
+      return DailyCalories(
+        date: row.read(_database.mealRecords.recordDate)!,
+        totalCalories: row.read(total) ?? 0,
+      );
+    }).toList();
+  }
+
+  SimpleSelectStatement<$MealRecordsTable, MealRecord> _recordsByDateQuery(
+    String date,
+  ) {
+    return _database.select(_database.mealRecords)
+      ..where((table) => table.recordDate.equals(date))
+      ..orderBy([(table) => OrderingTerm.asc(table.createdAt)]);
+  }
+
+  int _sumCalories(List<MealRecord> records) {
+    return records.fold<int>(
+      0,
+      (total, record) => total + record.totalCalories,
+    );
+  }
+
+  static String formatRecordDate(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
+  }
+
+  static String? _nullIfBlank(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return null;
+    }
+    return trimmed;
+  }
+}

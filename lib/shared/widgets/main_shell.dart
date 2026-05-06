@@ -18,8 +18,8 @@ class _MainShellState extends State<MainShell> {
 
   static const _screens = <Widget>[
     DashboardScreen(),
-    FoodLibraryScreen(),
     HistoryScreen(),
+    FoodLibraryScreen(),
     ReportsScreen(),
     SettingsScreen(),
   ];
@@ -27,10 +27,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
@@ -40,17 +37,17 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
-            label: '首页',
+            label: '今日',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.edit_calendar_outlined),
+            selectedIcon: Icon(Icons.edit_calendar_rounded),
+            label: '记录',
           ),
           NavigationDestination(
             icon: Icon(Icons.restaurant_menu_outlined),
             selectedIcon: Icon(Icons.restaurant_menu_rounded),
             label: '食物',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today_rounded),
-            label: '历史',
           ),
           NavigationDestination(
             icon: Icon(Icons.show_chart_outlined),

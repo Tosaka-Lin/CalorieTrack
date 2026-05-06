@@ -23,8 +23,8 @@ class ReportsScreen extends StatelessWidget {
                     Text(
                       '最近 7 天摄入',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 18),
                     SizedBox(
@@ -78,9 +78,13 @@ class ReportsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             const Row(
               children: [
-                Expanded(child: _ReportMetric(label: '30 天平均', value: '0 kcal')),
+                Expanded(
+                  child: _ReportMetric(label: '30 天平均', value: '0 kcal'),
+                ),
                 SizedBox(width: 12),
-                Expanded(child: _ReportMetric(label: '达标天数', value: '0 天')),
+                Expanded(
+                  child: _ReportMetric(label: '达标天数', value: '0 天'),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -93,10 +97,7 @@ class ReportsScreen extends StatelessWidget {
 }
 
 class _ReportMetric extends StatelessWidget {
-  const _ReportMetric({
-    required this.label,
-    required this.value,
-  });
+  const _ReportMetric({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -113,9 +114,9 @@ class _ReportMetric extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               value,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ],
         ),

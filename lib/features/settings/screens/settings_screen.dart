@@ -69,10 +69,7 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class _ReminderTile extends StatelessWidget {
-  const _ReminderTile({
-    required this.title,
-    required this.time,
-  });
+  const _ReminderTile({required this.title, required this.time});
 
   final String title;
   final String time;

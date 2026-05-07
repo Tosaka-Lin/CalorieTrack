@@ -6,6 +6,7 @@ import '../../../core/database/app_database.dart';
 import '../../../shared/models/meal_type.dart';
 import '../../diary/providers/meal_record_repository_provider.dart';
 import '../../diary/repositories/meal_record_repository.dart';
+import '../../diary/utils/calorie_math.dart';
 
 class QuickAddFoodScreen extends ConsumerStatefulWidget {
   const QuickAddFoodScreen({required this.food, super.key});
@@ -31,6 +32,15 @@ class _QuickAddFoodScreenState extends ConsumerState<QuickAddFoodScreen> {
       return 0;
     }
     return (amount * widget.food.caloriesPer100 / 100).round();
+  }
+
+  double? get _totalProtein {
+    final amount = _amount;
+    final proteinPer100 = widget.food.protein;
+    if (amount == null || amount <= 0 || proteinPer100 == null) {
+      return null;
+    }
+    return calculateTotalProtein(amount: amount, proteinPer100: proteinPer100);
   }
 
   @override
@@ -85,6 +95,12 @@ class _QuickAddFoodScreenState extends ConsumerState<QuickAddFoodScreen> {
                       Text(
                         '每 100${widget.food.unit} ${_formatNumber(widget.food.caloriesPer100)} kcal',
                       ),
+                      if (widget.food.protein != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          '每 100${widget.food.unit} 蛋白质 ${_formatNumber(widget.food.protein!)}g',
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -169,7 +185,7 @@ class _QuickAddFoodScreenState extends ConsumerState<QuickAddFoodScreen> {
                         ),
                       ),
                       Text(
-                        '$_totalCalories kcal',
+                        _recordSummaryText(_totalCalories, _totalProtein),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w800,
@@ -230,7 +246,9 @@ class _QuickAddFoodScreenState extends ConsumerState<QuickAddFoodScreen> {
             amount: _amount!,
             unit: widget.food.unit,
             caloriesPer100: widget.food.caloriesPer100,
+            proteinPer100: widget.food.protein,
             totalCalories: _totalCalories,
+            totalProtein: _totalProtein,
             recordDate: MealRecordRepository.formatRecordDate(_recordDate),
           );
 
@@ -279,6 +297,13 @@ String _formatNumber(double value) {
     return value.round().toString();
   }
   return value.toStringAsFixed(1);
+}
+
+String _recordSummaryText(int calories, double? protein) {
+  if (protein == null) {
+    return '$calories kcal';
+  }
+  return '$calories kcal · 蛋白质 ${_formatNumber(protein)}g';
 }
 
 final _decimalInputFormatter = FilteringTextInputFormatter.allow(

@@ -174,13 +174,8 @@ class _MealRecordTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(record.foodName),
-      subtitle: Text(
-        '${_formatNumber(record.amount)} ${record.unit} · 每 100${record.unit} ${_formatNumber(record.caloriesPer100)} kcal',
-      ),
-      trailing: Text(
-        '${record.totalCalories} kcal',
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
+      subtitle: Text('${_formatNumber(record.amount)} ${record.unit}'),
+      trailing: Text(_recordNutritionText(record)),
       onTap: onTap,
     );
   }
@@ -190,5 +185,13 @@ class _MealRecordTile extends StatelessWidget {
       return value.round().toString();
     }
     return value.toStringAsFixed(1);
+  }
+
+  static String _recordNutritionText(MealRecord record) {
+    final protein = record.totalProtein;
+    if (protein == null) {
+      return '${record.totalCalories} kcal';
+    }
+    return '${record.totalCalories} kcal · 蛋白质 ${_formatNumber(protein)}g';
   }
 }

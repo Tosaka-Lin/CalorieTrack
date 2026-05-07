@@ -735,6 +735,17 @@ class $MealRecordsTable extends MealRecords
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _proteinPer100Meta = const VerificationMeta(
+    'proteinPer100',
+  );
+  @override
+  late final GeneratedColumn<double> proteinPer100 = GeneratedColumn<double>(
+    'protein_per100',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _totalCaloriesMeta = const VerificationMeta(
     'totalCalories',
   );
@@ -745,6 +756,17 @@ class $MealRecordsTable extends MealRecords
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalProteinMeta = const VerificationMeta(
+    'totalProtein',
+  );
+  @override
+  late final GeneratedColumn<double> totalProtein = GeneratedColumn<double>(
+    'total_protein',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _recordDateMeta = const VerificationMeta(
     'recordDate',
@@ -797,7 +819,9 @@ class $MealRecordsTable extends MealRecords
     amount,
     unit,
     caloriesPer100,
+    proteinPer100,
     totalCalories,
+    totalProtein,
     recordDate,
     note,
     createdAt,
@@ -865,6 +889,15 @@ class $MealRecordsTable extends MealRecords
     } else if (isInserting) {
       context.missing(_caloriesPer100Meta);
     }
+    if (data.containsKey('protein_per100')) {
+      context.handle(
+        _proteinPer100Meta,
+        proteinPer100.isAcceptableOrUnknown(
+          data['protein_per100']!,
+          _proteinPer100Meta,
+        ),
+      );
+    }
     if (data.containsKey('total_calories')) {
       context.handle(
         _totalCaloriesMeta,
@@ -875,6 +908,15 @@ class $MealRecordsTable extends MealRecords
       );
     } else if (isInserting) {
       context.missing(_totalCaloriesMeta);
+    }
+    if (data.containsKey('total_protein')) {
+      context.handle(
+        _totalProteinMeta,
+        totalProtein.isAcceptableOrUnknown(
+          data['total_protein']!,
+          _totalProteinMeta,
+        ),
+      );
     }
     if (data.containsKey('record_date')) {
       context.handle(
@@ -943,10 +985,18 @@ class $MealRecordsTable extends MealRecords
         DriftSqlType.double,
         data['${effectivePrefix}calories_per100'],
       )!,
+      proteinPer100: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}protein_per100'],
+      ),
       totalCalories: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}total_calories'],
       )!,
+      totalProtein: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_protein'],
+      ),
       recordDate: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}record_date'],
@@ -980,7 +1030,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
   final double amount;
   final String unit;
   final double caloriesPer100;
+  final double? proteinPer100;
   final int totalCalories;
+  final double? totalProtein;
   final String recordDate;
   final String? note;
   final int createdAt;
@@ -993,7 +1045,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
     required this.amount,
     required this.unit,
     required this.caloriesPer100,
+    this.proteinPer100,
     required this.totalCalories,
+    this.totalProtein,
     required this.recordDate,
     this.note,
     required this.createdAt,
@@ -1011,7 +1065,13 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
     map['amount'] = Variable<double>(amount);
     map['unit'] = Variable<String>(unit);
     map['calories_per100'] = Variable<double>(caloriesPer100);
+    if (!nullToAbsent || proteinPer100 != null) {
+      map['protein_per100'] = Variable<double>(proteinPer100);
+    }
     map['total_calories'] = Variable<int>(totalCalories);
+    if (!nullToAbsent || totalProtein != null) {
+      map['total_protein'] = Variable<double>(totalProtein);
+    }
     map['record_date'] = Variable<String>(recordDate);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -1032,7 +1092,13 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
       amount: Value(amount),
       unit: Value(unit),
       caloriesPer100: Value(caloriesPer100),
+      proteinPer100: proteinPer100 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(proteinPer100),
       totalCalories: Value(totalCalories),
+      totalProtein: totalProtein == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalProtein),
       recordDate: Value(recordDate),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
@@ -1053,7 +1119,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
       amount: serializer.fromJson<double>(json['amount']),
       unit: serializer.fromJson<String>(json['unit']),
       caloriesPer100: serializer.fromJson<double>(json['caloriesPer100']),
+      proteinPer100: serializer.fromJson<double?>(json['proteinPer100']),
       totalCalories: serializer.fromJson<int>(json['totalCalories']),
+      totalProtein: serializer.fromJson<double?>(json['totalProtein']),
       recordDate: serializer.fromJson<String>(json['recordDate']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -1071,7 +1139,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
       'amount': serializer.toJson<double>(amount),
       'unit': serializer.toJson<String>(unit),
       'caloriesPer100': serializer.toJson<double>(caloriesPer100),
+      'proteinPer100': serializer.toJson<double?>(proteinPer100),
       'totalCalories': serializer.toJson<int>(totalCalories),
+      'totalProtein': serializer.toJson<double?>(totalProtein),
       'recordDate': serializer.toJson<String>(recordDate),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -1087,7 +1157,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
     double? amount,
     String? unit,
     double? caloriesPer100,
+    Value<double?> proteinPer100 = const Value.absent(),
     int? totalCalories,
+    Value<double?> totalProtein = const Value.absent(),
     String? recordDate,
     Value<String?> note = const Value.absent(),
     int? createdAt,
@@ -1100,7 +1172,11 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
     amount: amount ?? this.amount,
     unit: unit ?? this.unit,
     caloriesPer100: caloriesPer100 ?? this.caloriesPer100,
+    proteinPer100: proteinPer100.present
+        ? proteinPer100.value
+        : this.proteinPer100,
     totalCalories: totalCalories ?? this.totalCalories,
+    totalProtein: totalProtein.present ? totalProtein.value : this.totalProtein,
     recordDate: recordDate ?? this.recordDate,
     note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
@@ -1117,9 +1193,15 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
       caloriesPer100: data.caloriesPer100.present
           ? data.caloriesPer100.value
           : this.caloriesPer100,
+      proteinPer100: data.proteinPer100.present
+          ? data.proteinPer100.value
+          : this.proteinPer100,
       totalCalories: data.totalCalories.present
           ? data.totalCalories.value
           : this.totalCalories,
+      totalProtein: data.totalProtein.present
+          ? data.totalProtein.value
+          : this.totalProtein,
       recordDate: data.recordDate.present
           ? data.recordDate.value
           : this.recordDate,
@@ -1139,7 +1221,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
           ..write('amount: $amount, ')
           ..write('unit: $unit, ')
           ..write('caloriesPer100: $caloriesPer100, ')
+          ..write('proteinPer100: $proteinPer100, ')
           ..write('totalCalories: $totalCalories, ')
+          ..write('totalProtein: $totalProtein, ')
           ..write('recordDate: $recordDate, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
@@ -1157,7 +1241,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
     amount,
     unit,
     caloriesPer100,
+    proteinPer100,
     totalCalories,
+    totalProtein,
     recordDate,
     note,
     createdAt,
@@ -1174,7 +1260,9 @@ class MealRecord extends DataClass implements Insertable<MealRecord> {
           other.amount == this.amount &&
           other.unit == this.unit &&
           other.caloriesPer100 == this.caloriesPer100 &&
+          other.proteinPer100 == this.proteinPer100 &&
           other.totalCalories == this.totalCalories &&
+          other.totalProtein == this.totalProtein &&
           other.recordDate == this.recordDate &&
           other.note == this.note &&
           other.createdAt == this.createdAt &&
@@ -1189,7 +1277,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
   final Value<double> amount;
   final Value<String> unit;
   final Value<double> caloriesPer100;
+  final Value<double?> proteinPer100;
   final Value<int> totalCalories;
+  final Value<double?> totalProtein;
   final Value<String> recordDate;
   final Value<String?> note;
   final Value<int> createdAt;
@@ -1202,7 +1292,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
     this.amount = const Value.absent(),
     this.unit = const Value.absent(),
     this.caloriesPer100 = const Value.absent(),
+    this.proteinPer100 = const Value.absent(),
     this.totalCalories = const Value.absent(),
+    this.totalProtein = const Value.absent(),
     this.recordDate = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1216,7 +1308,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
     required double amount,
     this.unit = const Value.absent(),
     required double caloriesPer100,
+    this.proteinPer100 = const Value.absent(),
     required int totalCalories,
+    this.totalProtein = const Value.absent(),
     required String recordDate,
     this.note = const Value.absent(),
     required int createdAt,
@@ -1237,7 +1331,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
     Expression<double>? amount,
     Expression<String>? unit,
     Expression<double>? caloriesPer100,
+    Expression<double>? proteinPer100,
     Expression<int>? totalCalories,
+    Expression<double>? totalProtein,
     Expression<String>? recordDate,
     Expression<String>? note,
     Expression<int>? createdAt,
@@ -1251,7 +1347,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
       if (amount != null) 'amount': amount,
       if (unit != null) 'unit': unit,
       if (caloriesPer100 != null) 'calories_per100': caloriesPer100,
+      if (proteinPer100 != null) 'protein_per100': proteinPer100,
       if (totalCalories != null) 'total_calories': totalCalories,
+      if (totalProtein != null) 'total_protein': totalProtein,
       if (recordDate != null) 'record_date': recordDate,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
@@ -1267,7 +1365,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
     Value<double>? amount,
     Value<String>? unit,
     Value<double>? caloriesPer100,
+    Value<double?>? proteinPer100,
     Value<int>? totalCalories,
+    Value<double?>? totalProtein,
     Value<String>? recordDate,
     Value<String?>? note,
     Value<int>? createdAt,
@@ -1281,7 +1381,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
       amount: amount ?? this.amount,
       unit: unit ?? this.unit,
       caloriesPer100: caloriesPer100 ?? this.caloriesPer100,
+      proteinPer100: proteinPer100 ?? this.proteinPer100,
       totalCalories: totalCalories ?? this.totalCalories,
+      totalProtein: totalProtein ?? this.totalProtein,
       recordDate: recordDate ?? this.recordDate,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
@@ -1313,8 +1415,14 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
     if (caloriesPer100.present) {
       map['calories_per100'] = Variable<double>(caloriesPer100.value);
     }
+    if (proteinPer100.present) {
+      map['protein_per100'] = Variable<double>(proteinPer100.value);
+    }
     if (totalCalories.present) {
       map['total_calories'] = Variable<int>(totalCalories.value);
+    }
+    if (totalProtein.present) {
+      map['total_protein'] = Variable<double>(totalProtein.value);
     }
     if (recordDate.present) {
       map['record_date'] = Variable<String>(recordDate.value);
@@ -1341,7 +1449,9 @@ class MealRecordsCompanion extends UpdateCompanion<MealRecord> {
           ..write('amount: $amount, ')
           ..write('unit: $unit, ')
           ..write('caloriesPer100: $caloriesPer100, ')
+          ..write('proteinPer100: $proteinPer100, ')
           ..write('totalCalories: $totalCalories, ')
+          ..write('totalProtein: $totalProtein, ')
           ..write('recordDate: $recordDate, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
@@ -2954,7 +3064,9 @@ typedef $$MealRecordsTableCreateCompanionBuilder =
       required double amount,
       Value<String> unit,
       required double caloriesPer100,
+      Value<double?> proteinPer100,
       required int totalCalories,
+      Value<double?> totalProtein,
       required String recordDate,
       Value<String?> note,
       required int createdAt,
@@ -2969,7 +3081,9 @@ typedef $$MealRecordsTableUpdateCompanionBuilder =
       Value<double> amount,
       Value<String> unit,
       Value<double> caloriesPer100,
+      Value<double?> proteinPer100,
       Value<int> totalCalories,
+      Value<double?> totalProtein,
       Value<String> recordDate,
       Value<String?> note,
       Value<int> createdAt,
@@ -3038,8 +3152,18 @@ class $$MealRecordsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get proteinPer100 => $composableBuilder(
+    column: $table.proteinPer100,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get totalCalories => $composableBuilder(
     column: $table.totalCalories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalProtein => $composableBuilder(
+    column: $table.totalProtein,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3126,8 +3250,18 @@ class $$MealRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get proteinPer100 => $composableBuilder(
+    column: $table.proteinPer100,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get totalCalories => $composableBuilder(
     column: $table.totalCalories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalProtein => $composableBuilder(
+    column: $table.totalProtein,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3204,8 +3338,18 @@ class $$MealRecordsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get proteinPer100 => $composableBuilder(
+    column: $table.proteinPer100,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get totalCalories => $composableBuilder(
     column: $table.totalCalories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalProtein => $composableBuilder(
+    column: $table.totalProtein,
     builder: (column) => column,
   );
 
@@ -3282,7 +3426,9 @@ class $$MealRecordsTableTableManager
                 Value<double> amount = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 Value<double> caloriesPer100 = const Value.absent(),
+                Value<double?> proteinPer100 = const Value.absent(),
                 Value<int> totalCalories = const Value.absent(),
+                Value<double?> totalProtein = const Value.absent(),
                 Value<String> recordDate = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -3295,7 +3441,9 @@ class $$MealRecordsTableTableManager
                 amount: amount,
                 unit: unit,
                 caloriesPer100: caloriesPer100,
+                proteinPer100: proteinPer100,
                 totalCalories: totalCalories,
+                totalProtein: totalProtein,
                 recordDate: recordDate,
                 note: note,
                 createdAt: createdAt,
@@ -3310,7 +3458,9 @@ class $$MealRecordsTableTableManager
                 required double amount,
                 Value<String> unit = const Value.absent(),
                 required double caloriesPer100,
+                Value<double?> proteinPer100 = const Value.absent(),
                 required int totalCalories,
+                Value<double?> totalProtein = const Value.absent(),
                 required String recordDate,
                 Value<String?> note = const Value.absent(),
                 required int createdAt,
@@ -3323,7 +3473,9 @@ class $$MealRecordsTableTableManager
                 amount: amount,
                 unit: unit,
                 caloriesPer100: caloriesPer100,
+                proteinPer100: proteinPer100,
                 totalCalories: totalCalories,
+                totalProtein: totalProtein,
                 recordDate: recordDate,
                 note: note,
                 createdAt: createdAt,

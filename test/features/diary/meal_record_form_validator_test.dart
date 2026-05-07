@@ -64,5 +64,32 @@ void main() {
         '总热量必须大于 0',
       );
     });
+
+    test('rejects negative protein fields', () {
+      expect(
+        validateMealRecordFormInput(
+          const MealRecordFormInput(
+            foodName: '米饭',
+            amount: 150,
+            caloriesPer100: 116,
+            totalCalories: 174,
+            proteinPer100: -1,
+          ),
+        ),
+        'Protein cannot be less than 0',
+      );
+      expect(
+        validateMealRecordFormInput(
+          const MealRecordFormInput(
+            foodName: '米饭',
+            amount: 150,
+            caloriesPer100: 116,
+            totalCalories: 174,
+            totalProtein: -1,
+          ),
+        ),
+        'Protein cannot be less than 0',
+      );
+    });
   });
 }

@@ -4,6 +4,8 @@
 .pub/
 build/
 coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
 release/*.apk
 release/*.aab
 

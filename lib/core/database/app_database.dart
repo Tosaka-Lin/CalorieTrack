@@ -25,7 +25,9 @@ class MealRecords extends Table {
   RealColumn get amount => real()();
   TextColumn get unit => text().withDefault(const Constant('g'))();
   RealColumn get caloriesPer100 => real()();
+  RealColumn get proteinPer100 => real().nullable()();
   IntColumn get totalCalories => integer()();
+  RealColumn get totalProtein => real().nullable()();
   TextColumn get recordDate => text().named('record_date')();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer()();
@@ -74,7 +76,7 @@ final class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'calorie_track'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -87,6 +89,10 @@ final class AppDatabase extends _$AppDatabase {
         await m.addColumn(foods, foods.protein);
         await m.addColumn(foods, foods.carbs);
         await m.addColumn(foods, foods.fat);
+      }
+      if (from < 3) {
+        await m.addColumn(mealRecords, mealRecords.proteinPer100);
+        await m.addColumn(mealRecords, mealRecords.totalProtein);
       }
     },
     beforeOpen: (details) async {

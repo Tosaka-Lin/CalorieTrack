@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../shared/models/meal_type.dart';
+import '../../food/providers/food_repository_provider.dart';
 import '../providers/meal_record_repository_provider.dart';
 import '../repositories/meal_record_repository.dart';
 import '../utils/calorie_math.dart';
@@ -12,15 +13,17 @@ import '../utils/meal_record_form_validator.dart';
 enum MealRecordFormMode { add, edit }
 
 class MealRecordFormScreen extends ConsumerStatefulWidget {
-  const MealRecordFormScreen.add({super.key})
+  const MealRecordFormScreen.add({this.defaultMealType, super.key})
     : record = null,
       mode = MealRecordFormMode.add;
 
   const MealRecordFormScreen.edit({required this.record, super.key})
-    : mode = MealRecordFormMode.edit;
+    : defaultMealType = null,
+      mode = MealRecordFormMode.edit;
 
   final MealRecordFormMode mode;
   final MealRecord? record;
+  final MealType? defaultMealType;
 
   @override
   ConsumerState<MealRecordFormScreen> createState() =>
@@ -32,24 +35,38 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
   late final TextEditingController _foodNameController;
   late final TextEditingController _amountController;
   late final TextEditingController _caloriesPer100Controller;
+  late final TextEditingController _proteinPer100Controller;
   late final TextEditingController _totalCaloriesController;
+  late final TextEditingController _totalProteinController;
   late final TextEditingController _noteController;
   late MealType _mealType;
   late DateTime _recordDate;
   late String _unit;
+  int? _selectedFoodId;
+  List<Food> _foodSuggestions = const [];
+  bool _isSearchingFoods = false;
   bool _isTotalCaloriesManual = false;
+  bool _isTotalProteinManual = false;
   bool _isSaving = false;
+  int _foodSearchRequestId = 0;
 
   bool get _isEditing => widget.mode == MealRecordFormMode.edit;
+
+  bool get _hasFixedMealType =>
+      widget.mode == MealRecordFormMode.add && widget.defaultMealType != null;
 
   double? get _amount => _parseNumber(_amountController.text);
 
   double? get _caloriesPer100 => _parseNumber(_caloriesPer100Controller.text);
 
+  double? get _proteinPer100 => _parseNumber(_proteinPer100Controller.text);
+
   int? get _totalCalories {
     final value = _parseNumber(_totalCaloriesController.text);
     return value?.round();
   }
+
+  double? get _totalProtein => _parseNumber(_totalProteinController.text);
 
   String get _recordDateKey =>
       MealRecordRepository.formatRecordDate(_recordDate);
@@ -59,13 +76,15 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
     super.initState();
     final record = widget.record;
     _mealType = record == null
-        ? MealType.breakfast
+        ? widget.defaultMealType ?? MealType.breakfast
         : MealType.fromValue(record.mealType);
     _recordDate = record == null
         ? DateTime.now()
         : _parseDateKey(record.recordDate);
     _unit = record?.unit ?? 'g';
+    _selectedFoodId = record?.foodId;
     _isTotalCaloriesManual = record != null;
+    _isTotalProteinManual = record?.totalProtein != null;
     _foodNameController = TextEditingController(text: record?.foodName ?? '');
     _amountController = TextEditingController(
       text: record == null ? '' : _formatNumber(record.amount),
@@ -73,8 +92,14 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
     _caloriesPer100Controller = TextEditingController(
       text: record == null ? '' : _formatNumber(record.caloriesPer100),
     );
+    _proteinPer100Controller = TextEditingController(
+      text: _formatOptionalNumber(record?.proteinPer100),
+    );
     _totalCaloriesController = TextEditingController(
       text: record?.totalCalories.toString() ?? '',
+    );
+    _totalProteinController = TextEditingController(
+      text: _formatOptionalNumber(record?.totalProtein),
     );
     _noteController = TextEditingController(text: record?.note ?? '');
   }
@@ -84,7 +109,9 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
     _foodNameController.dispose();
     _amountController.dispose();
     _caloriesPer100Controller.dispose();
+    _proteinPer100Controller.dispose();
     _totalCaloriesController.dispose();
+    _totalProteinController.dispose();
     _noteController.dispose();
     super.dispose();
   }
@@ -111,25 +138,32 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
-              Text(
-                '餐别',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<MealType>(
-                segments: MealType.values.map((type) {
-                  return ButtonSegment<MealType>(
-                    value: type,
-                    label: Text(type.label),
-                  );
-                }).toList(),
-                selected: {_mealType},
-                onSelectionChanged: (selection) {
-                  setState(() => _mealType = selection.first);
-                },
-              ),
+              if (!_hasFixedMealType) ...[
+                Text(
+                  '餐别',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SegmentedButton<MealType>(
+                  segments: MealType.values.map((type) {
+                    return ButtonSegment<MealType>(
+                      value: type,
+                      label: Text(type.label),
+                    );
+                  }).toList(),
+                  selected: {_mealType},
+                  onSelectionChanged: (selection) {
+                    setState(() => _mealType = selection.first);
+                  },
+                ),
+              ] else
+                InputChip(
+                  avatar: const Icon(Icons.restaurant_menu_rounded),
+                  label: Text(_mealType.label),
+                  onPressed: null,
+                ),
               const SizedBox(height: 16),
               Card(
                 child: Padding(
@@ -150,6 +184,7 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
                           hintText: '例如：米饭',
                         ),
                         textInputAction: TextInputAction.next,
+                        onChanged: _onFoodNameChanged,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return '请输入食物名称';
@@ -157,6 +192,15 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
                           return null;
                         },
                       ),
+                      if (_isSearchingFoods || _foodSuggestions.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: _FoodSuggestions(
+                            foods: _foodSuggestions,
+                            isLoading: _isSearchingFoods,
+                            onSelect: _selectFood,
+                          ),
+                        ),
                       const SizedBox(height: 12),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +218,10 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
                                   ),
                               inputFormatters: [_decimalInputFormatter],
                               textInputAction: TextInputAction.next,
-                              onChanged: (_) => _autoCalculateTotal(),
+                              onChanged: (_) {
+                                _autoCalculateTotal();
+                                _autoCalculateTotalProtein();
+                              },
                               validator: (value) {
                                 final amount = _parseNumber(value);
                                 if (amount == null || amount <= 0) {
@@ -233,6 +280,32 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
+                        controller: _proteinPer100Controller,
+                        decoration: const InputDecoration(
+                          labelText: '每 100g/ml 蛋白质',
+                          suffixText: 'g',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [_decimalInputFormatter],
+                        textInputAction: TextInputAction.next,
+                        onChanged: (_) {
+                          _autoCalculateTotal();
+                          _autoCalculateTotalProtein();
+                        },
+                        validator: (value) {
+                          final protein = _parseNumber(value);
+                          if (value != null &&
+                              value.trim().isNotEmpty &&
+                              (protein == null || protein < 0)) {
+                            return '蛋白质不能小于 0';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
                         controller: _totalCaloriesController,
                         decoration: const InputDecoration(
                           labelText: '总热量',
@@ -251,6 +324,32 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
                           final total = int.tryParse(value?.trim() ?? '');
                           if (total == null || total <= 0) {
                             return '总热量必须大于 0';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _totalProteinController,
+                        decoration: const InputDecoration(
+                          labelText: '总蛋白质',
+                          suffixText: 'g',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [_decimalInputFormatter],
+                        textInputAction: TextInputAction.next,
+                        onChanged: (value) {
+                          _isTotalProteinManual = value.trim().isNotEmpty;
+                          setState(() {});
+                        },
+                        validator: (value) {
+                          final protein = _parseNumber(value);
+                          if (value != null &&
+                              value.trim().isNotEmpty &&
+                              (protein == null || protein < 0)) {
+                            return '蛋白质不能小于 0';
                           }
                           return null;
                         },
@@ -363,6 +462,60 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
     }
   }
 
+  Future<void> _onFoodNameChanged(String value) async {
+    _selectedFoodId = null;
+    final keyword = value.trim();
+    final requestId = ++_foodSearchRequestId;
+
+    if (keyword.isEmpty) {
+      setState(() {
+        _foodSuggestions = const [];
+        _isSearchingFoods = false;
+      });
+      return;
+    }
+
+    setState(() => _isSearchingFoods = true);
+    try {
+      final foods = await ref.read(foodRepositoryProvider).searchFoods(keyword);
+      if (!mounted || requestId != _foodSearchRequestId) {
+        return;
+      }
+      setState(() {
+        _foodSuggestions = foods.take(5).toList();
+        _isSearchingFoods = false;
+      });
+    } catch (_) {
+      if (!mounted || requestId != _foodSearchRequestId) {
+        return;
+      }
+      setState(() {
+        _foodSuggestions = const [];
+        _isSearchingFoods = false;
+      });
+    }
+  }
+
+  void _selectFood(Food food) {
+    _selectedFoodId = food.id;
+    _foodSearchRequestId++;
+    _foodNameController.text = food.name;
+    _unit = food.unit;
+    _caloriesPer100Controller.text = _formatNumber(food.caloriesPer100);
+    _proteinPer100Controller.text = _formatOptionalNumber(food.protein);
+
+    if (food.defaultAmount != null && _amountController.text.trim().isEmpty) {
+      _amountController.text = _formatNumber(food.defaultAmount!);
+    }
+
+    setState(() {
+      _foodSuggestions = const [];
+      _isSearchingFoods = false;
+    });
+    _autoCalculateTotal();
+    _autoCalculateTotalProtein();
+  }
+
   Future<void> _save() async {
     final formValid = _formKey.currentState?.validate() ?? false;
     final validationError = validateMealRecordFormInput(
@@ -371,6 +524,8 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
         amount: _amount,
         caloriesPer100: _caloriesPer100,
         totalCalories: _totalCalories,
+        proteinPer100: _proteinPer100,
+        totalProtein: _totalProtein,
       ),
     );
     if (!formValid || validationError != null) {
@@ -389,24 +544,29 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
         final record = widget.record!;
         await repository.updateMealRecord(
           id: record.id,
-          foodId: record.foodId,
+          foodId: _selectedFoodId,
           foodName: _foodNameController.text,
           mealType: _mealType.value,
           amount: _amount!,
           unit: _unit,
           caloriesPer100: _caloriesPer100!,
+          proteinPer100: _proteinPer100,
           totalCalories: _totalCalories!,
+          totalProtein: _totalProtein,
           recordDate: _recordDateKey,
           note: _noteController.text,
         );
       } else {
         await repository.insertMealRecord(
+          foodId: _selectedFoodId,
           foodName: _foodNameController.text,
           mealType: _mealType.value,
           amount: _amount!,
           unit: _unit,
           caloriesPer100: _caloriesPer100!,
+          proteinPer100: _proteinPer100,
           totalCalories: _totalCalories!,
+          totalProtein: _totalProtein,
           recordDate: _recordDateKey,
           note: _noteController.text,
         );
@@ -510,6 +670,86 @@ class _MealRecordFormScreenState extends ConsumerState<MealRecordFormScreen> {
     ).toString();
     setState(() {});
   }
+
+  void _autoCalculateTotalProtein() {
+    if (_isTotalProteinManual) {
+      setState(() {});
+      return;
+    }
+
+    final amount = _amount;
+    final proteinPer100 = _proteinPer100;
+    if (amount == null ||
+        amount <= 0 ||
+        proteinPer100 == null ||
+        proteinPer100 < 0) {
+      _totalProteinController.clear();
+      setState(() {});
+      return;
+    }
+
+    _totalProteinController.text = _formatNumber(
+      calculateTotalProtein(amount: amount, proteinPer100: proteinPer100),
+    );
+    setState(() {});
+  }
+}
+
+class _FoodSuggestions extends StatelessWidget {
+  const _FoodSuggestions({
+    required this.foods,
+    required this.isLoading,
+    required this.onSelect,
+  });
+
+  final List<Food> foods;
+  final bool isLoading;
+  final ValueChanged<Food> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (isLoading && foods.isEmpty) {
+      return const LinearProgressIndicator(minHeight: 2);
+    }
+
+    if (foods.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final food in foods)
+            ListTile(
+              dense: true,
+              title: Text(food.name),
+              subtitle: Text(_foodSubtitle(food)),
+              trailing: const Icon(Icons.north_west_rounded),
+              onTap: () => onSelect(food),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _foodSubtitle(Food food) {
+    final parts = <String>[
+      '每 100${food.unit} ${_formatNumber(food.caloriesPer100)} kcal',
+    ];
+    if (food.protein != null) {
+      parts.add('蛋白质 ${_formatNumber(food.protein!)}g');
+    }
+    if (food.defaultAmount != null) {
+      parts.add('默认 ${_formatNumber(food.defaultAmount!)}${food.unit}');
+    }
+    return parts.join(' · ');
+  }
 }
 
 double? _parseNumber(String? value) {
@@ -529,6 +769,13 @@ String _formatNumber(double value) {
     return value.round().toString();
   }
   return value.toStringAsFixed(2);
+}
+
+String _formatOptionalNumber(double? value) {
+  if (value == null) {
+    return '';
+  }
+  return _formatNumber(value);
 }
 
 final _decimalInputFormatter = FilteringTextInputFormatter.allow(

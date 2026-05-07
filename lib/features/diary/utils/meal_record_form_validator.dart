@@ -4,12 +4,16 @@ class MealRecordFormInput {
     required this.amount,
     required this.caloriesPer100,
     required this.totalCalories,
+    this.proteinPer100,
+    this.totalProtein,
   });
 
   final String foodName;
   final double? amount;
   final double? caloriesPer100;
   final int? totalCalories;
+  final double? proteinPer100;
+  final double? totalProtein;
 }
 
 String? validateMealRecordFormInput(MealRecordFormInput input) {
@@ -24,6 +28,12 @@ String? validateMealRecordFormInput(MealRecordFormInput input) {
   }
   if (input.totalCalories == null || input.totalCalories! <= 0) {
     return '总热量必须大于 0';
+  }
+  if (input.proteinPer100 != null && input.proteinPer100! < 0) {
+    return 'Protein cannot be less than 0';
+  }
+  if (input.totalProtein != null && input.totalProtein! < 0) {
+    return 'Protein cannot be less than 0';
   }
   return null;
 }

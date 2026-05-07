@@ -21,6 +21,13 @@ final totalCaloriesByDateProvider = StreamProvider.family<int, String>((
   return ref.watch(mealRecordRepositoryProvider).watchTotalCaloriesByDate(date);
 });
 
+final totalProteinByDateProvider = StreamProvider.family<double, String>((
+  ref,
+  date,
+) {
+  return ref.watch(mealRecordRepositoryProvider).watchTotalProteinByDate(date);
+});
+
 final recentDailyCaloriesProvider =
     StreamProvider.autoDispose<List<DailyCaloriesSummary>>((ref) {
       return ref

@@ -42,9 +42,18 @@ class MealRecordRepository {
     return watchRecordsByDate(date).map(_sumCalories);
   }
 
+  Stream<double> watchTotalProteinByDate(String date) {
+    return watchRecordsByDate(date).map(_sumProtein);
+  }
+
   Future<int> getTotalCaloriesByDate(String date) async {
     final records = await getRecordsByDate(date);
     return _sumCalories(records);
+  }
+
+  Future<double> getTotalProteinByDate(String date) async {
+    final records = await getRecordsByDate(date);
+    return _sumProtein(records);
   }
 
   Future<int> insertMealRecord({
@@ -54,7 +63,9 @@ class MealRecordRepository {
     required double amount,
     required String unit,
     required double caloriesPer100,
+    double? proteinPer100,
     required int totalCalories,
+    double? totalProtein,
     required String recordDate,
     String? note,
   }) {
@@ -69,7 +80,9 @@ class MealRecordRepository {
             amount: amount,
             unit: Value(unit.trim()),
             caloriesPer100: caloriesPer100,
+            proteinPer100: Value(proteinPer100),
             totalCalories: totalCalories,
+            totalProtein: Value(totalProtein),
             recordDate: recordDate,
             note: Value(_nullIfBlank(note)),
             createdAt: now,
@@ -86,7 +99,9 @@ class MealRecordRepository {
     required double amount,
     required String unit,
     required double caloriesPer100,
+    double? proteinPer100,
     required int totalCalories,
+    double? totalProtein,
     required String recordDate,
     String? note,
   }) {
@@ -101,7 +116,9 @@ class MealRecordRepository {
         amount: Value(amount),
         unit: Value(unit.trim()),
         caloriesPer100: Value(caloriesPer100),
+        proteinPer100: Value(proteinPer100),
         totalCalories: Value(totalCalories),
+        totalProtein: Value(totalProtein),
         recordDate: Value(recordDate),
         note: Value(_nullIfBlank(note)),
         updatedAt: Value(now),
@@ -178,6 +195,13 @@ class MealRecordRepository {
     return records.fold<int>(
       0,
       (total, record) => total + record.totalCalories,
+    );
+  }
+
+  double _sumProtein(List<MealRecord> records) {
+    return records.fold<double>(
+      0,
+      (total, record) => total + (record.totalProtein ?? 0),
     );
   }
 

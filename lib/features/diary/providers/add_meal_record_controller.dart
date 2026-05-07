@@ -174,6 +174,7 @@ class AddMealRecordController extends Notifier<AddMealRecordState> {
             unit: state.unit,
             caloriesPer100: state.caloriesPer100 ?? 0,
             totalCalories: state.totalCalories!,
+            totalProtein: null,
             recordDate: state.recordDateKey,
             note: state.note,
           );

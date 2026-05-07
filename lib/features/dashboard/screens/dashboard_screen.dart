@@ -18,8 +18,10 @@ class DashboardScreen extends ConsumerWidget {
     final dateKey = MealRecordRepository.formatRecordDate(now);
     final recordsAsync = ref.watch(mealRecordsByDateProvider(dateKey));
     final totalCaloriesAsync = ref.watch(totalCaloriesByDateProvider(dateKey));
+    final totalProteinAsync = ref.watch(totalProteinByDateProvider(dateKey));
     final settingsAsync = ref.watch(userSettingsProvider);
     final totalCalories = totalCaloriesAsync.value ?? 0;
+    final totalProtein = totalProteinAsync.value ?? 0;
     final dailyGoal = settingsAsync.value?.dailyCalorieGoal ?? 1800;
     final remainingCalories = dailyGoal - totalCalories;
     final progress = dailyGoal <= 0
@@ -113,6 +115,12 @@ class DashboardScreen extends ConsumerWidget {
                             value: '$remainingCalories kcal',
                           ),
                         ),
+                        Expanded(
+                          child: _Metric(
+                            label: '蛋白质',
+                            value: '${_formatProtein(totalProtein)} g',
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -126,7 +134,7 @@ class DashboardScreen extends ConsumerWidget {
                 records: records
                     .where((record) => record.mealType == mealType.value)
                     .toList(),
-                onAdd: () => _openAddMealRecord(context),
+                onAdd: () => _openAddMealRecord(context, mealType),
                 onEdit: (record) => _openEditMealRecord(context, record),
               ),
               const SizedBox(height: 12),
@@ -137,9 +145,11 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  void _openAddMealRecord(BuildContext context) {
+  void _openAddMealRecord(BuildContext context, [MealType? defaultMealType]) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const AddMealRecordScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => AddMealRecordScreen(defaultMealType: defaultMealType),
+      ),
     );
   }
 
@@ -233,7 +243,7 @@ class _MealCard extends StatelessWidget {
                   subtitle: Text(
                     '${_formatNumber(record.amount)} ${record.unit}',
                   ),
-                  trailing: Text('${record.totalCalories} kcal'),
+                  trailing: Text(_recordNutritionText(record)),
                   onTap: () => onEdit(record),
                 ),
           ],
@@ -248,4 +258,19 @@ class _MealCard extends StatelessWidget {
     }
     return value.toStringAsFixed(1);
   }
+}
+
+String _recordNutritionText(MealRecord record) {
+  final protein = record.totalProtein;
+  if (protein == null) {
+    return '${record.totalCalories} kcal';
+  }
+  return '${record.totalCalories} kcal · 蛋白质 ${_formatProtein(protein)}g';
+}
+
+String _formatProtein(double value) {
+  if (value == value.roundToDouble()) {
+    return value.round().toString();
+  }
+  return value.toStringAsFixed(1);
 }

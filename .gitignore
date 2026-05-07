@@ -5,6 +5,7 @@
 build/
 coverage/
 release/*.apk
+release/*.aab
 
 *.iml
 .idea/

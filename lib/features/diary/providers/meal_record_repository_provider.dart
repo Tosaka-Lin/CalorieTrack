@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
 import '../../../core/database/app_database.dart';
+import '../models/daily_calories_summary.dart';
 import '../repositories/meal_record_repository.dart';
 
 final mealRecordRepositoryProvider = Provider<MealRecordRepository>((ref) {
@@ -19,3 +20,10 @@ final totalCaloriesByDateProvider = StreamProvider.family<int, String>((
 ) {
   return ref.watch(mealRecordRepositoryProvider).watchTotalCaloriesByDate(date);
 });
+
+final recentDailyCaloriesProvider =
+    StreamProvider.autoDispose<List<DailyCaloriesSummary>>((ref) {
+      return ref
+          .watch(mealRecordRepositoryProvider)
+          .watchRecentDailyCalories(30);
+    });

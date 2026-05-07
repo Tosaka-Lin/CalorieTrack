@@ -31,6 +31,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+    'brand',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _unitMeta = const VerificationMeta('unit');
   @override
   late final GeneratedColumn<String> unit = GeneratedColumn<String>(
@@ -51,6 +60,35 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _proteinMeta = const VerificationMeta(
+    'protein',
+  );
+  @override
+  late final GeneratedColumn<double> protein = GeneratedColumn<double>(
+    'protein',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _carbsMeta = const VerificationMeta('carbs');
+  @override
+  late final GeneratedColumn<double> carbs = GeneratedColumn<double>(
+    'carbs',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fatMeta = const VerificationMeta('fat');
+  @override
+  late final GeneratedColumn<double> fat = GeneratedColumn<double>(
+    'fat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _defaultAmountMeta = const VerificationMeta(
     'defaultAmount',
@@ -89,8 +127,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    brand,
     unit,
     caloriesPer100,
+    protein,
+    carbs,
+    fat,
     defaultAmount,
     createdAt,
     updatedAt,
@@ -118,6 +160,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('brand')) {
+      context.handle(
+        _brandMeta,
+        brand.isAcceptableOrUnknown(data['brand']!, _brandMeta),
+      );
+    }
     if (data.containsKey('unit')) {
       context.handle(
         _unitMeta,
@@ -134,6 +182,24 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
       );
     } else if (isInserting) {
       context.missing(_caloriesPer100Meta);
+    }
+    if (data.containsKey('protein')) {
+      context.handle(
+        _proteinMeta,
+        protein.isAcceptableOrUnknown(data['protein']!, _proteinMeta),
+      );
+    }
+    if (data.containsKey('carbs')) {
+      context.handle(
+        _carbsMeta,
+        carbs.isAcceptableOrUnknown(data['carbs']!, _carbsMeta),
+      );
+    }
+    if (data.containsKey('fat')) {
+      context.handle(
+        _fatMeta,
+        fat.isAcceptableOrUnknown(data['fat']!, _fatMeta),
+      );
     }
     if (data.containsKey('default_amount')) {
       context.handle(
@@ -177,6 +243,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      brand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand'],
+      ),
       unit: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}unit'],
@@ -185,6 +255,18 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.double,
         data['${effectivePrefix}calories_per100'],
       )!,
+      protein: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}protein'],
+      ),
+      carbs: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}carbs'],
+      ),
+      fat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fat'],
+      ),
       defaultAmount: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}default_amount'],
@@ -209,16 +291,24 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
 class Food extends DataClass implements Insertable<Food> {
   final int id;
   final String name;
+  final String? brand;
   final String unit;
   final double caloriesPer100;
+  final double? protein;
+  final double? carbs;
+  final double? fat;
   final double? defaultAmount;
   final int createdAt;
   final int updatedAt;
   const Food({
     required this.id,
     required this.name,
+    this.brand,
     required this.unit,
     required this.caloriesPer100,
+    this.protein,
+    this.carbs,
+    this.fat,
     this.defaultAmount,
     required this.createdAt,
     required this.updatedAt,
@@ -228,8 +318,20 @@ class Food extends DataClass implements Insertable<Food> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
     map['unit'] = Variable<String>(unit);
     map['calories_per100'] = Variable<double>(caloriesPer100);
+    if (!nullToAbsent || protein != null) {
+      map['protein'] = Variable<double>(protein);
+    }
+    if (!nullToAbsent || carbs != null) {
+      map['carbs'] = Variable<double>(carbs);
+    }
+    if (!nullToAbsent || fat != null) {
+      map['fat'] = Variable<double>(fat);
+    }
     if (!nullToAbsent || defaultAmount != null) {
       map['default_amount'] = Variable<double>(defaultAmount);
     }
@@ -242,8 +344,18 @@ class Food extends DataClass implements Insertable<Food> {
     return FoodsCompanion(
       id: Value(id),
       name: Value(name),
+      brand: brand == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brand),
       unit: Value(unit),
       caloriesPer100: Value(caloriesPer100),
+      protein: protein == null && nullToAbsent
+          ? const Value.absent()
+          : Value(protein),
+      carbs: carbs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(carbs),
+      fat: fat == null && nullToAbsent ? const Value.absent() : Value(fat),
       defaultAmount: defaultAmount == null && nullToAbsent
           ? const Value.absent()
           : Value(defaultAmount),
@@ -260,8 +372,12 @@ class Food extends DataClass implements Insertable<Food> {
     return Food(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      brand: serializer.fromJson<String?>(json['brand']),
       unit: serializer.fromJson<String>(json['unit']),
       caloriesPer100: serializer.fromJson<double>(json['caloriesPer100']),
+      protein: serializer.fromJson<double?>(json['protein']),
+      carbs: serializer.fromJson<double?>(json['carbs']),
+      fat: serializer.fromJson<double?>(json['fat']),
       defaultAmount: serializer.fromJson<double?>(json['defaultAmount']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -273,8 +389,12 @@ class Food extends DataClass implements Insertable<Food> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
+      'brand': serializer.toJson<String?>(brand),
       'unit': serializer.toJson<String>(unit),
       'caloriesPer100': serializer.toJson<double>(caloriesPer100),
+      'protein': serializer.toJson<double?>(protein),
+      'carbs': serializer.toJson<double?>(carbs),
+      'fat': serializer.toJson<double?>(fat),
       'defaultAmount': serializer.toJson<double?>(defaultAmount),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -284,16 +404,24 @@ class Food extends DataClass implements Insertable<Food> {
   Food copyWith({
     int? id,
     String? name,
+    Value<String?> brand = const Value.absent(),
     String? unit,
     double? caloriesPer100,
+    Value<double?> protein = const Value.absent(),
+    Value<double?> carbs = const Value.absent(),
+    Value<double?> fat = const Value.absent(),
     Value<double?> defaultAmount = const Value.absent(),
     int? createdAt,
     int? updatedAt,
   }) => Food(
     id: id ?? this.id,
     name: name ?? this.name,
+    brand: brand.present ? brand.value : this.brand,
     unit: unit ?? this.unit,
     caloriesPer100: caloriesPer100 ?? this.caloriesPer100,
+    protein: protein.present ? protein.value : this.protein,
+    carbs: carbs.present ? carbs.value : this.carbs,
+    fat: fat.present ? fat.value : this.fat,
     defaultAmount: defaultAmount.present
         ? defaultAmount.value
         : this.defaultAmount,
@@ -304,10 +432,14 @@ class Food extends DataClass implements Insertable<Food> {
     return Food(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      brand: data.brand.present ? data.brand.value : this.brand,
       unit: data.unit.present ? data.unit.value : this.unit,
       caloriesPer100: data.caloriesPer100.present
           ? data.caloriesPer100.value
           : this.caloriesPer100,
+      protein: data.protein.present ? data.protein.value : this.protein,
+      carbs: data.carbs.present ? data.carbs.value : this.carbs,
+      fat: data.fat.present ? data.fat.value : this.fat,
       defaultAmount: data.defaultAmount.present
           ? data.defaultAmount.value
           : this.defaultAmount,
@@ -321,8 +453,12 @@ class Food extends DataClass implements Insertable<Food> {
     return (StringBuffer('Food(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('brand: $brand, ')
           ..write('unit: $unit, ')
           ..write('caloriesPer100: $caloriesPer100, ')
+          ..write('protein: $protein, ')
+          ..write('carbs: $carbs, ')
+          ..write('fat: $fat, ')
           ..write('defaultAmount: $defaultAmount, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -334,8 +470,12 @@ class Food extends DataClass implements Insertable<Food> {
   int get hashCode => Object.hash(
     id,
     name,
+    brand,
     unit,
     caloriesPer100,
+    protein,
+    carbs,
+    fat,
     defaultAmount,
     createdAt,
     updatedAt,
@@ -346,8 +486,12 @@ class Food extends DataClass implements Insertable<Food> {
       (other is Food &&
           other.id == this.id &&
           other.name == this.name &&
+          other.brand == this.brand &&
           other.unit == this.unit &&
           other.caloriesPer100 == this.caloriesPer100 &&
+          other.protein == this.protein &&
+          other.carbs == this.carbs &&
+          other.fat == this.fat &&
           other.defaultAmount == this.defaultAmount &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -356,16 +500,24 @@ class Food extends DataClass implements Insertable<Food> {
 class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<int> id;
   final Value<String> name;
+  final Value<String?> brand;
   final Value<String> unit;
   final Value<double> caloriesPer100;
+  final Value<double?> protein;
+  final Value<double?> carbs;
+  final Value<double?> fat;
   final Value<double?> defaultAmount;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   const FoodsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.brand = const Value.absent(),
     this.unit = const Value.absent(),
     this.caloriesPer100 = const Value.absent(),
+    this.protein = const Value.absent(),
+    this.carbs = const Value.absent(),
+    this.fat = const Value.absent(),
     this.defaultAmount = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -373,8 +525,12 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   FoodsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
+    this.brand = const Value.absent(),
     this.unit = const Value.absent(),
     required double caloriesPer100,
+    this.protein = const Value.absent(),
+    this.carbs = const Value.absent(),
+    this.fat = const Value.absent(),
     this.defaultAmount = const Value.absent(),
     required int createdAt,
     required int updatedAt,
@@ -385,8 +541,12 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   static Insertable<Food> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<String>? brand,
     Expression<String>? unit,
     Expression<double>? caloriesPer100,
+    Expression<double>? protein,
+    Expression<double>? carbs,
+    Expression<double>? fat,
     Expression<double>? defaultAmount,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -394,8 +554,12 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (brand != null) 'brand': brand,
       if (unit != null) 'unit': unit,
       if (caloriesPer100 != null) 'calories_per100': caloriesPer100,
+      if (protein != null) 'protein': protein,
+      if (carbs != null) 'carbs': carbs,
+      if (fat != null) 'fat': fat,
       if (defaultAmount != null) 'default_amount': defaultAmount,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -405,8 +569,12 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   FoodsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
+    Value<String?>? brand,
     Value<String>? unit,
     Value<double>? caloriesPer100,
+    Value<double?>? protein,
+    Value<double?>? carbs,
+    Value<double?>? fat,
     Value<double?>? defaultAmount,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -414,8 +582,12 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     return FoodsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      brand: brand ?? this.brand,
       unit: unit ?? this.unit,
       caloriesPer100: caloriesPer100 ?? this.caloriesPer100,
+      protein: protein ?? this.protein,
+      carbs: carbs ?? this.carbs,
+      fat: fat ?? this.fat,
       defaultAmount: defaultAmount ?? this.defaultAmount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -431,11 +603,23 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
     if (unit.present) {
       map['unit'] = Variable<String>(unit.value);
     }
     if (caloriesPer100.present) {
       map['calories_per100'] = Variable<double>(caloriesPer100.value);
+    }
+    if (protein.present) {
+      map['protein'] = Variable<double>(protein.value);
+    }
+    if (carbs.present) {
+      map['carbs'] = Variable<double>(carbs.value);
+    }
+    if (fat.present) {
+      map['fat'] = Variable<double>(fat.value);
     }
     if (defaultAmount.present) {
       map['default_amount'] = Variable<double>(defaultAmount.value);
@@ -454,8 +638,12 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     return (StringBuffer('FoodsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('brand: $brand, ')
           ..write('unit: $unit, ')
           ..write('caloriesPer100: $caloriesPer100, ')
+          ..write('protein: $protein, ')
+          ..write('carbs: $carbs, ')
+          ..write('fat: $fat, ')
           ..write('defaultAmount: $defaultAmount, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -2359,8 +2547,12 @@ typedef $$FoodsTableCreateCompanionBuilder =
     FoodsCompanion Function({
       Value<int> id,
       required String name,
+      Value<String?> brand,
       Value<String> unit,
       required double caloriesPer100,
+      Value<double?> protein,
+      Value<double?> carbs,
+      Value<double?> fat,
       Value<double?> defaultAmount,
       required int createdAt,
       required int updatedAt,
@@ -2369,8 +2561,12 @@ typedef $$FoodsTableUpdateCompanionBuilder =
     FoodsCompanion Function({
       Value<int> id,
       Value<String> name,
+      Value<String?> brand,
       Value<String> unit,
       Value<double> caloriesPer100,
+      Value<double?> protein,
+      Value<double?> carbs,
+      Value<double?> fat,
       Value<double?> defaultAmount,
       Value<int> createdAt,
       Value<int> updatedAt,
@@ -2417,6 +2613,11 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get unit => $composableBuilder(
     column: $table.unit,
     builder: (column) => ColumnFilters(column),
@@ -2424,6 +2625,21 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get caloriesPer100 => $composableBuilder(
     column: $table.caloriesPer100,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get protein => $composableBuilder(
+    column: $table.protein,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get carbs => $composableBuilder(
+    column: $table.carbs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fat => $composableBuilder(
+    column: $table.fat,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2487,6 +2703,11 @@ class $$FoodsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get brand => $composableBuilder(
+    column: $table.brand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get unit => $composableBuilder(
     column: $table.unit,
     builder: (column) => ColumnOrderings(column),
@@ -2494,6 +2715,21 @@ class $$FoodsTableOrderingComposer
 
   ColumnOrderings<double> get caloriesPer100 => $composableBuilder(
     column: $table.caloriesPer100,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get protein => $composableBuilder(
+    column: $table.protein,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get carbs => $composableBuilder(
+    column: $table.carbs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fat => $composableBuilder(
+    column: $table.fat,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2528,6 +2764,9 @@ class $$FoodsTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
+  GeneratedColumn<String> get brand =>
+      $composableBuilder(column: $table.brand, builder: (column) => column);
+
   GeneratedColumn<String> get unit =>
       $composableBuilder(column: $table.unit, builder: (column) => column);
 
@@ -2535,6 +2774,15 @@ class $$FoodsTableAnnotationComposer
     column: $table.caloriesPer100,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get protein =>
+      $composableBuilder(column: $table.protein, builder: (column) => column);
+
+  GeneratedColumn<double> get carbs =>
+      $composableBuilder(column: $table.carbs, builder: (column) => column);
+
+  GeneratedColumn<double> get fat =>
+      $composableBuilder(column: $table.fat, builder: (column) => column);
 
   GeneratedColumn<double> get defaultAmount => $composableBuilder(
     column: $table.defaultAmount,
@@ -2603,16 +2851,24 @@ class $$FoodsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> brand = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 Value<double> caloriesPer100 = const Value.absent(),
+                Value<double?> protein = const Value.absent(),
+                Value<double?> carbs = const Value.absent(),
+                Value<double?> fat = const Value.absent(),
                 Value<double?> defaultAmount = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
               }) => FoodsCompanion(
                 id: id,
                 name: name,
+                brand: brand,
                 unit: unit,
                 caloriesPer100: caloriesPer100,
+                protein: protein,
+                carbs: carbs,
+                fat: fat,
                 defaultAmount: defaultAmount,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -2621,16 +2877,24 @@ class $$FoodsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
+                Value<String?> brand = const Value.absent(),
                 Value<String> unit = const Value.absent(),
                 required double caloriesPer100,
+                Value<double?> protein = const Value.absent(),
+                Value<double?> carbs = const Value.absent(),
+                Value<double?> fat = const Value.absent(),
                 Value<double?> defaultAmount = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
               }) => FoodsCompanion.insert(
                 id: id,
                 name: name,
+                brand: brand,
                 unit: unit,
                 caloriesPer100: caloriesPer100,
+                protein: protein,
+                carbs: carbs,
+                fat: fat,
                 defaultAmount: defaultAmount,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

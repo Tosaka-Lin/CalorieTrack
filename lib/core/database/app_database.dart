@@ -6,8 +6,12 @@ part 'app_database.g.dart';
 class Foods extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().unique()();
+  TextColumn get brand => text().nullable()();
   TextColumn get unit => text().withDefault(const Constant('g'))();
   RealColumn get caloriesPer100 => real()();
+  RealColumn get protein => real().nullable()();
+  RealColumn get carbs => real().nullable()();
+  RealColumn get fat => real().nullable()();
   RealColumn get defaultAmount => real().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
@@ -70,12 +74,20 @@ final class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'calorie_track'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(foods, foods.brand);
+        await m.addColumn(foods, foods.protein);
+        await m.addColumn(foods, foods.carbs);
+        await m.addColumn(foods, foods.fat);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

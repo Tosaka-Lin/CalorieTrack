@@ -6,6 +6,7 @@ import '../../../shared/models/meal_type.dart';
 import '../../diary/providers/meal_record_repository_provider.dart';
 import '../../diary/repositories/meal_record_repository.dart';
 import '../../diary/screens/add_meal_record_screen.dart';
+import '../../diary/screens/edit_meal_record_screen.dart';
 import '../../settings/providers/settings_repository_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -126,6 +127,7 @@ class DashboardScreen extends ConsumerWidget {
                     .where((record) => record.mealType == mealType.value)
                     .toList(),
                 onAdd: () => _openAddMealRecord(context),
+                onEdit: (record) => _openEditMealRecord(context, record),
               ),
               const SizedBox(height: 12),
             ],
@@ -138,6 +140,14 @@ class DashboardScreen extends ConsumerWidget {
   void _openAddMealRecord(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const AddMealRecordScreen()),
+    );
+  }
+
+  void _openEditMealRecord(BuildContext context, MealRecord record) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditMealRecordScreen(record: record),
+      ),
     );
   }
 }
@@ -176,11 +186,13 @@ class _MealCard extends StatelessWidget {
     required this.mealType,
     required this.records,
     required this.onAdd,
+    required this.onEdit,
   });
 
   final MealType mealType;
   final List<MealRecord> records;
   final VoidCallback onAdd;
+  final ValueChanged<MealRecord> onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -218,11 +230,22 @@ class _MealCard extends StatelessWidget {
                   dense: true,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   title: Text(record.foodName),
+                  subtitle: Text(
+                    '${_formatNumber(record.amount)} ${record.unit}',
+                  ),
                   trailing: Text('${record.totalCalories} kcal'),
+                  onTap: () => onEdit(record),
                 ),
           ],
         ),
       ),
     );
+  }
+
+  static String _formatNumber(double value) {
+    if (value == value.roundToDouble()) {
+      return value.round().toString();
+    }
+    return value.toStringAsFixed(1);
   }
 }

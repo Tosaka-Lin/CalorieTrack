@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../models/daily_calories_summary.dart';
+import '../utils/record_date_formatter.dart' as record_date_formatter;
 
 class DailyCalories {
   const DailyCalories({required this.date, required this.totalCalories});
@@ -22,6 +24,18 @@ class MealRecordRepository {
   Future<List<MealRecord>> getRecordsByDate(String date) {
     final query = _recordsByDateQuery(date);
     return query.get();
+  }
+
+  Stream<List<MealRecord>> watchRecordsBetween(DateTime start, DateTime end) {
+    final startKey = formatRecordDate(start);
+    final endKey = formatRecordDate(end);
+    final query = _database.select(_database.mealRecords)
+      ..where((table) => table.recordDate.isBetweenValues(startKey, endKey))
+      ..orderBy([
+        (table) => OrderingTerm.desc(table.recordDate),
+        (table) => OrderingTerm.asc(table.createdAt),
+      ]);
+    return query.watch();
   }
 
   Stream<int> watchTotalCaloriesByDate(String date) {
@@ -126,6 +140,32 @@ class MealRecordRepository {
     }).toList();
   }
 
+  Stream<List<DailyCaloriesSummary>> watchRecentDailyCalories(int days) {
+    final today = DateTime.now();
+    final end = DateTime(today.year, today.month, today.day);
+    final start = end.subtract(Duration(days: days - 1));
+
+    return watchRecordsBetween(start, end).map((records) {
+      final totalsByDate = <String, int>{};
+      for (final record in records) {
+        totalsByDate.update(
+          record.recordDate,
+          (value) => value + record.totalCalories,
+          ifAbsent: () => record.totalCalories,
+        );
+      }
+
+      return List.generate(days, (index) {
+        final date = end.subtract(Duration(days: index));
+        final key = formatRecordDate(date);
+        return DailyCaloriesSummary(
+          date: date,
+          totalCalories: totalsByDate[key] ?? 0,
+        );
+      });
+    });
+  }
+
   SimpleSelectStatement<$MealRecordsTable, MealRecord> _recordsByDateQuery(
     String date,
   ) {
@@ -142,9 +182,7 @@ class MealRecordRepository {
   }
 
   static String formatRecordDate(DateTime date) {
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$month-$day';
+    return record_date_formatter.formatRecordDate(date);
   }
 
   static String? _nullIfBlank(String? value) {

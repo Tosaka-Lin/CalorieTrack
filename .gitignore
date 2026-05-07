@@ -4,6 +4,7 @@
 .pub/
 build/
 coverage/
+release/*.apk
 
 *.iml
 .idea/

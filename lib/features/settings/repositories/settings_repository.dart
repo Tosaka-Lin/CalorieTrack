@@ -7,6 +7,8 @@ class SettingsRepository {
 
   final AppDatabase _database;
 
+  AppDatabase get database => _database;
+
   Future<UserSetting> getSettings() async {
     await initializeDefaultSettingsIfNeeded();
     return (_database.select(
@@ -48,6 +50,15 @@ class SettingsRepository {
             updatedAt: now,
           ),
         );
+  }
+
+  Future<void> resetToDefaults() async {
+    await _database.transaction(() async {
+      await _database.delete(_database.mealRecords).go();
+      await _database.delete(_database.foods).go();
+      await _database.delete(_database.userSettings).go();
+      await initializeDefaultSettingsIfNeeded();
+    });
   }
 
   Future<int> updateDailyCalorieGoal(int goal) {
